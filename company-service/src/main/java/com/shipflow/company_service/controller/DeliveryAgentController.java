@@ -102,4 +102,10 @@ public class DeliveryAgentController {
     ) {
         return ResponseEntity.ok(service.setAgentStatus(extractAdminCompanyId(companyId, role), id, request.active()));
     }
+    @GetMapping("/{id}")
+    public ResponseEntity<DeliveryAgentResponse> getById(
+            @PathVariable UUID id) {
+
+        return ResponseEntity.ok(service.getById(id));
+    }
 }

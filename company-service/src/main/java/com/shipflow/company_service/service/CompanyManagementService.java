@@ -156,5 +156,26 @@ public class CompanyManagementService {
         return DeliveryAgentResponse.fromEntity(saved);
     }
 
+    public DeliveryAgentResponse getById(UUID id) {
 
+        DeliveryAgent agent = deliveryAgentRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Delivery Agent not found with id: " + id
+                ));
+
+        return new DeliveryAgentResponse(
+                agent.getId(),
+                agent.getCompanyId(),
+                agent.getFullName(),
+                agent.getEmail(),
+                agent.getPhone(),
+                agent.getVehicleType(),
+                agent.isActive(),
+                agent.getAssignedCount(),
+                agent.getDeliveredCount(),
+                agent.getSuccessRate(),
+                agent.getCreatedAt()
+        );
+    }
 }

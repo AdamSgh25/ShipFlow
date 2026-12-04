@@ -1,13 +1,16 @@
 package com.shipflow.shipment_service.dto.Response;
 
+import java.util.Map;
+
 public record DashboardStatsResponse(
         long totalShipments,
-        long pending,
+        long pendingShipments,
         long pickedUp,
-        long inTransit,
+        long inTransitShipments,
         long arrivedAtHub,
         long outForDelivery,
-        long delivered,
-        long failedDelivery,
-        long cancelled
+        long deliveredShipments,
+        long failedDeliveries,
+        long cancelled,
+        Map<String, Long> statusDistribution
 ) {}

@@ -100,7 +100,7 @@ const distributionBars = computed(() => {
       </template>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-3">
+    <div class="grid gap-6 lg:grid-cols-1">
       <div class="card p-6 lg:col-span-2">
         <h2 class="text-base font-semibold text-[#0F172A]">Shipment Status Distribution</h2>
         <div v-if="distributionBars.length" class="mt-5 space-y-4">
@@ -120,20 +120,7 @@ const distributionBars = computed(() => {
         <p v-else class="mt-6 text-sm text-[#64748B]">No distribution metrics available yet.</p>
       </div>
 
-      <div class="card p-6">
-        <h2 class="text-base font-semibold text-[#0F172A]">Recent Activities</h2>
-        <ul v-if="stats?.recentActivities?.length" class="mt-4 space-y-4">
-          <li
-            v-for="(act, idx) in stats.recentActivities"
-            :key="idx"
-            class="border-b border-[#E2E8F0] pb-3 last:border-none last:pb-0"
-          >
-            <p class="text-sm text-[#0F172A]">{{ act.message }}</p>
-            <p class="mt-1 text-xs text-[#64748B]">{{ formatDateTime(act.timestamp) }}</p>
-          </li>
-        </ul>
-        <p v-else class="mt-6 text-sm text-[#64748B]">No recent activities logged.</p>
-      </div>
+      
     </div>
 
     <div class="card overflow-hidden">

@@ -17,6 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -186,16 +188,53 @@ public class ShipmentService {
     }
 
     public DashboardStatsResponse getDashboardStats(UUID companyId) {
+
+        long pending = shipmentRepository.countByCompanyIdAndStatus(
+                companyId, ShipmentStatus.PENDING);
+
+        long pickedUp = shipmentRepository.countByCompanyIdAndStatus(
+                companyId, ShipmentStatus.PICKED_UP);
+
+        long inTransit = shipmentRepository.countByCompanyIdAndStatus(
+                companyId, ShipmentStatus.IN_TRANSIT);
+
+        long arrivedAtHub = shipmentRepository.countByCompanyIdAndStatus(
+                companyId, ShipmentStatus.ARRIVED_AT_HUB);
+
+        long outForDelivery = shipmentRepository.countByCompanyIdAndStatus(
+                companyId, ShipmentStatus.OUT_FOR_DELIVERY);
+
+        long delivered = shipmentRepository.countByCompanyIdAndStatus(
+                companyId, ShipmentStatus.DELIVERED);
+
+        long failed = shipmentRepository.countByCompanyIdAndStatus(
+                companyId, ShipmentStatus.FAILED_DELIVERY);
+
+        long cancelled = shipmentRepository.countByCompanyIdAndStatus(
+                companyId, ShipmentStatus.CANCELLED);
+
+        Map<String, Long> distribution = new LinkedHashMap<>();
+
+        distribution.put("PENDING", pending);
+        distribution.put("PICKED_UP", pickedUp);
+        distribution.put("IN_TRANSIT", inTransit);
+        distribution.put("ARRIVED_AT_HUB", arrivedAtHub);
+        distribution.put("OUT_FOR_DELIVERY", outForDelivery);
+        distribution.put("DELIVERED", delivered);
+        distribution.put("FAILED_DELIVERY", failed);
+        distribution.put("CANCELLED", cancelled);
+
         return new DashboardStatsResponse(
-                shipmentRepository.countByCompanyId(companyId),
-                shipmentRepository.countByCompanyIdAndStatus(companyId, ShipmentStatus.PENDING),
-                shipmentRepository.countByCompanyIdAndStatus(companyId, ShipmentStatus.PICKED_UP),
-                shipmentRepository.countByCompanyIdAndStatus(companyId, ShipmentStatus.IN_TRANSIT),
-                shipmentRepository.countByCompanyIdAndStatus(companyId, ShipmentStatus.ARRIVED_AT_HUB),
-                shipmentRepository.countByCompanyIdAndStatus(companyId, ShipmentStatus.OUT_FOR_DELIVERY),
-                shipmentRepository.countByCompanyIdAndStatus(companyId, ShipmentStatus.DELIVERED),
-                shipmentRepository.countByCompanyIdAndStatus(companyId, ShipmentStatus.FAILED_DELIVERY),
-                shipmentRepository.countByCompanyIdAndStatus(companyId, ShipmentStatus.CANCELLED)
+                shipmentRepository.countByCompanyId(companyId) ,
+                pending,
+                pickedUp,
+                inTransit,
+                arrivedAtHub,
+                outForDelivery,
+                delivered,
+                failed,
+                cancelled,
+                distribution
         );
     }
 
