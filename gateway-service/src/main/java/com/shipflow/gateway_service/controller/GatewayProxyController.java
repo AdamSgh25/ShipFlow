@@ -37,9 +37,9 @@ public class GatewayProxyController {
 
     public GatewayProxyController(
             RestClient.Builder restClientBuilder,
-            @Value("${app.services.company-url:http://localhost:8081}")
+            @Value("${app.services.company-url:http://company-service:8081}")
             String companyServiceUrl,
-            @Value("${app.services.shipment-url:http://localhost:8082}")
+            @Value("${app.services.shipment-url:http://shipment-service:8082}")
             String shipmentServiceUrl,
             ProxyService proxyService
     ) {

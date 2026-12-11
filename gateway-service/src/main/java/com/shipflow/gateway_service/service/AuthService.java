@@ -32,7 +32,7 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             RestClient.Builder restClientBuilder,
-            @Value("${app.services.company-url:http://localhost:8081}") String companyServiceUrl
+            @Value("${app.services.company-url:http://company-service:8081}") String companyServiceUrl
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;

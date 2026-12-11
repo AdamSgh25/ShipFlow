@@ -1,0 +1,112 @@
+version: '3.8'
+
+services:
+
+  # -------------------
+  # PostgreSQL Databases
+  # -------------------
+  postgres-gateway:
+    image: postgres:15
+    container_name: postgres-gateway
+    environment:
+      POSTGRES_DB: shipflow_auth
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - "5432:5432"
+    volumes:
+      - gateway-db-data:/var/lib/postgresql/data
+
+  postgres-company:
+    image: postgres:15
+    container_name: postgres-company
+    environment:
+      POSTGRES_DB: shipflow_company
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - "5433:5432"
+    volumes:
+      - company-db-data:/var/lib/postgresql/data
+
+  postgres-shipment:
+    image: postgres:15
+    container_name: postgres-shipment
+    environment:
+      POSTGRES_DB: shipflow_shipment
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - "5434:5432"
+    volumes:
+      - shipment-db-data:/var/lib/postgresql/data
+
+  # -------------------
+  # Gateway Service
+  # -------------------
+  gateway-service:
+    build: ./gateway-service
+    container_name: gateway-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres-gateway
+      - company-service
+      - shipment-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-gateway:5432/shipflow_auth
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 1234
+      COMPANY_SERVICE_URL: http://company-service:8081
+      SHIPMENT_SERVICE_URL: http://shipment-service:8082
+
+  # -------------------
+  # Company Service
+  # -------------------
+  company-service:
+    build: ./company-service
+    container_name: company-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres-company
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-company:5432/shipflow_company
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 1234
+
+  # -------------------
+  # Shipment Service
+  # -------------------
+  shipment-service:
+    build: ./shipment-service
+    container_name: shipment-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres-shipment
+      - company-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-shipment:5432/shipflow_shipment
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 1234
+      COMPANY_SERVICE_URL: http://company-service:8081
+
+  # -------------------
+  # Frontend Vue 3
+  # -------------------
+  frontend:
+    build: ./shipping-platform-ui
+    container_name: shipflow-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - gateway-service
+
+# -------------------
+# Volumes
+# -------------------
+volumes:
+  gateway-db-data:
+  company-db-data:
+  shipment-db-data:
